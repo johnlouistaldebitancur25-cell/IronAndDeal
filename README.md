@@ -7,7 +7,7 @@
 - John Louis T. Bitancur
 - Krisdinand B. Ordiz
 
-**GitHub Repository:** [https://github.com/johnlouistaldebitancur25-cell/IronAndDeal.git]
+**GitHub Repository:** https://github.com/johnlouistaldebitancur25-cell/IronAndDeal.git
 
 ---
 
