@@ -2,6 +2,7 @@
 
 **Course:** CS 108 - Object-Oriented Programming  
 **Group Name:** Group 6
+
 **Members:**
 - Art O. Andes
 - John Louis T. Bitancur
