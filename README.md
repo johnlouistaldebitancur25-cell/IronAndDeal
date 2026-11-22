@@ -7,7 +7,7 @@
 - John Louis T. Bitancur
 - Krisdinand B. Ordiz
 
-**GitHub Repository:** [Link to public repo]
+**GitHub Repository:** [https://github.com/johnlouistaldebitancur25-cell/IronAndDeal.git]
 
 ---
 
@@ -25,7 +25,7 @@ The "deal" part of the project name comes from the traditional term used in the 
 ---
 
 ## How to Run
-1.  **Prerequisites:** Java JDK 11 or higher.
+1.  **Prerequisites:** Java JDK 26 or higher.
 2.  **Setup:** Open the project in **IntelliJ IDEA**.
 3.  **Run:** Locate `IronAndDealApp.java` in the `src/com/ironanddeal/app/` directory and click the **Run** button.
 4.  **Alternative:** Run from the terminal:
@@ -43,4 +43,4 @@ The code is separated by responsibility to ensure clean architecture:
 src/com/ironanddeal/
 ├── model/      # Data Classes (Product hierarchy & Transaction records)
 ├── inventory/  # Business Logic (InventoryManager)
-└── app/        # User Interface (Main menu & Input handling)
+└── app/        # User Interfaces (CLI Menu & Swing GUI)
