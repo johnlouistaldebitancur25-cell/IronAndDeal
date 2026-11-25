@@ -2,14 +2,13 @@ package com.ironanddeal.inventory;
 
 import com.ironanddeal.model.*;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
 public class InventoryManager {
     // Storage
-    private ArrayList<Product> products;
-    private ArrayList<StockTransaction> transactions;
+    private final ArrayList<Product> products;
+    private final ArrayList<StockTransaction> transactions;
 
     // Constructor
     public InventoryManager() {
@@ -49,7 +48,8 @@ public class InventoryManager {
         return results;
     }
 
-    public boolean updateProduct(String id, String newName, double newPrice, int newQty, int newReorder, String newDetails) {
+    // --- Updated Update Method ---
+    public boolean updateProduct(String id, String newName, double newPrice, int newQty, int newReorder, String categoryDetails) {
         Product p = findProductById(id);
         if (p == null) return false;
 
@@ -58,9 +58,8 @@ public class InventoryManager {
         p.setQuantity(newQty);
         p.setReorderLevel(newReorder);
 
-        // Note: For category-specific fields, you'd need to cast or use a generic setter
-        // For now, the abstract methods handle the logic, but we might need a setter in Product
-        // to update the specific category field if the user wants to change it.
+        // This calls the subclass's override to update wattage/material/etc.
+        p.setCategoryDetails(categoryDetails);
 
         logTransaction("UPDATE", id, 0);
         return true;
@@ -113,19 +112,19 @@ public class InventoryManager {
     public void sortByName(boolean ascending) {
         Comparator<Product> comp = Comparator.comparing(Product::getName);
         if (!ascending) comp = comp.reversed();
-        Collections.sort(products, comp);
+        products.sort(comp);
     }
 
     public void sortByPrice(boolean ascending) {
         Comparator<Product> comp = Comparator.comparingDouble(Product::getUnitPrice);
         if (!ascending) comp = comp.reversed();
-        Collections.sort(products, comp);
+        products.sort(comp);
     }
 
     public void sortByQuantity(boolean ascending) {
         Comparator<Product> comp = Comparator.comparingInt(Product::getQuantity);
         if (!ascending) comp = comp.reversed();
-        Collections.sort(products, comp);
+        products.sort(comp);
     }
 
     // --- 4. The Recursive Method (Low Stock Alert) ---
@@ -157,5 +156,56 @@ public class InventoryManager {
 
     private void logTransaction(String type, String productId, int quantity) {
         transactions.add(new StockTransaction(type, productId, quantity));
+    }
+
+    // --- Summary Report Logic ---
+    public String getSummaryReport() {
+        StringBuilder report = new StringBuilder();
+        report.append("=== INVENTORY SUMMARY ===\n");
+
+        int totalProducts = products.size();
+        int totalUnits = 0;
+        double totalValue = 0;
+
+        // Counters for categories
+        int powerToolCount = 0, handToolCount = 0, accessoryCount = 0, safetyGearCount = 0;
+        double powerToolValue = 0, handToolValue = 0, accessoryValue = 0, safetyGearValue = 0;
+
+        for (Product p : products) {
+            totalUnits += p.getQuantity();
+            totalValue += p.getInventoryValue();
+
+            switch (p) {
+                case PowerTool _ -> {
+                    powerToolCount++;
+                    powerToolValue += p.calculateValue(); // ✅ Uses polymorphism
+                }
+                case HandTool _ -> {
+                    handToolCount++;
+                    handToolValue += p.calculateValue(); // ✅ Uses polymorphism
+                }
+                case Accessories _ -> {
+                    accessoryCount++;
+                    accessoryValue += p.calculateValue(); // ✅ Uses polymorphism
+                }
+                case SafetyGear _ -> {
+                    safetyGearCount++;
+                    safetyGearValue += p.calculateValue(); // ✅ Uses polymorphism
+                }
+                default -> {
+                }
+            }
+        }
+
+        report.append(String.format("Total Products: %d\n", totalProducts));
+        report.append(String.format("Total Units: %d\n", totalUnits));
+        report.append(String.format("Total Inventory Value: $%.2f\n", totalValue));
+        report.append("\n--- Per Category ---\n");
+        report.append(String.format("Power Tools: %d items, Value: $%.2f\n", powerToolCount, powerToolValue));
+        report.append(String.format("Hand Tools: %d items, Value: $%.2f\n", handToolCount, handToolValue));
+        report.append(String.format("Accessories: %d items, Value: $%.2f\n", accessoryCount, accessoryValue));
+        report.append(String.format("Safety Gear: %d items, Value: $%.2f\n", safetyGearCount, safetyGearValue));
+
+        return report.toString();
     }
 }

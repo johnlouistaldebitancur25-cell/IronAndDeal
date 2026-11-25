@@ -2,7 +2,7 @@ package com.ironanddeal.model;
 
 public abstract class Product {
     // 1. Abstraction: Private fields for core data
-    private String id;
+    private final String id;
     private String name;
     private double unitPrice;
     private int quantity;
@@ -69,6 +69,11 @@ public abstract class Product {
     // Shared Logic: Inventory Value
     public double getInventoryValue() {
         return unitPrice * quantity;
+    }
+
+    public void setCategoryDetails(String details) {
+        // This will be overridden in subclasses to update wattage, material, etc.
+        // For now, it's a placeholder.
     }
 
     // Helper for the Menu to display the "Core" info
