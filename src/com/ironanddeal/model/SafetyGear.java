@@ -34,4 +34,13 @@ public class SafetyGear extends Product {
         // Safety gear has the lowest markup (5%) — sold on volume
         return getUnitPrice() * 1.05;
     }
+
+    @Override
+    public void setCategoryDetails(String details) {
+        this.certification = validateCertification(details);
+    }
+
+    @Override
+    public String getCategoryName() { return "Safety Gear"; }
+
 }

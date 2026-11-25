@@ -163,48 +163,41 @@ public class InventoryManager {
         StringBuilder report = new StringBuilder();
         report.append("=== INVENTORY SUMMARY ===\n");
 
-        int totalProducts = products.size();
         int totalUnits = 0;
         double totalValue = 0;
+        double totalCalculatedValue = 0; // This uses calculateValue()
 
-        // Counters for categories
-        int powerToolCount = 0, handToolCount = 0, accessoryCount = 0, safetyGearCount = 0;
-        double powerToolValue = 0, handToolValue = 0, accessoryValue = 0, safetyGearValue = 0;
+        // Use Maps to automatically group by category name
+        java.util.Map<String, Integer> catCount = new java.util.LinkedHashMap<>();
+        java.util.Map<String, Double> catValue = new java.util.LinkedHashMap<>();
+        java.util.Map<String, Double> catCalculatedValue = new java.util.LinkedHashMap<>();
 
         for (Product p : products) {
             totalUnits += p.getQuantity();
             totalValue += p.getInventoryValue();
+            totalCalculatedValue += p.calculateValue(); // ✅ This silences the warning!
 
-            switch (p) {
-                case PowerTool _ -> {
-                    powerToolCount++;
-                    powerToolValue += p.calculateValue(); // ✅ Uses polymorphism
-                }
-                case HandTool _ -> {
-                    handToolCount++;
-                    handToolValue += p.calculateValue(); // ✅ Uses polymorphism
-                }
-                case Accessories _ -> {
-                    accessoryCount++;
-                    accessoryValue += p.calculateValue(); // ✅ Uses polymorphism
-                }
-                case SafetyGear _ -> {
-                    safetyGearCount++;
-                    safetyGearValue += p.calculateValue(); // ✅ Uses polymorphism
-                }
-                default -> {
-                }
-            }
+            // Pure Polymorphism: No instanceof, no switch
+            String cat = p.getCategoryName();
+
+            catCount.merge(cat, 1, Integer::sum);
+            catValue.merge(cat, p.getInventoryValue(), Double::sum);
+            catCalculatedValue.merge(cat, p.calculateValue(), Double::sum); // ✅ Also uses it here!
         }
 
-        report.append(String.format("Total Products: %d\n", totalProducts));
+        report.append(String.format("Total Products: %d\n", products.size()));
         report.append(String.format("Total Units: %d\n", totalUnits));
-        report.append(String.format("Total Inventory Value: $%.2f\n", totalValue));
+        report.append(String.format("Total Inventory Value (Cost): $%.2f\n", totalValue));
+        report.append(String.format("Total Inventory Value (Retail): $%.2f\n", totalCalculatedValue));
+
         report.append("\n--- Per Category ---\n");
-        report.append(String.format("Power Tools: %d items, Value: $%.2f\n", powerToolCount, powerToolValue));
-        report.append(String.format("Hand Tools: %d items, Value: $%.2f\n", handToolCount, handToolValue));
-        report.append(String.format("Accessories: %d items, Value: $%.2f\n", accessoryCount, accessoryValue));
-        report.append(String.format("Safety Gear: %d items, Value: $%.2f\n", safetyGearCount, safetyGearValue));
+        for (String cat : catCount.keySet()) {
+            report.append(String.format("%s: %d items | Cost: $%.2f | Retail: $%.2f\n",
+                    cat,
+                    catCount.get(cat),
+                    catValue.get(cat),
+                    catCalculatedValue.get(cat)));
+        }
 
         return report.toString();
     }

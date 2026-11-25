@@ -37,4 +37,13 @@ public class HandTool extends Product {
         // Hand tools have a standard 10% markup
         return getUnitPrice() * 1.1;
     }
+
+    @Override
+    public void setCategoryDetails(String details) {
+        this.material = validateMaterial(details);
+    }
+
+    @Override
+    public String getCategoryName() { return "Hand Tools"; }
+
 }

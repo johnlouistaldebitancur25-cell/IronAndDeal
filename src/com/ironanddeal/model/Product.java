@@ -65,6 +65,7 @@ public abstract class Product {
     // These force every subclass to define its own specific behavior
     public abstract String getCategoryDetails();
     public abstract double calculateValue();
+    public abstract String getCategoryName();
 
     // Shared Logic: Inventory Value
     public double getInventoryValue() {

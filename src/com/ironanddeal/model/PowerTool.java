@@ -39,4 +39,17 @@ public class PowerTool extends Product {
         // Power tools usually have a higher markup (20%)
         return getUnitPrice() * 1.2;
     }
+
+    @Override
+    public void setCategoryDetails(String details) {
+        // The menu will pass the wattage as a string, e.g., "1200"
+        try {
+            this.wattage = Integer.parseInt(details);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Wattage must be a valid number.");
+        }
+    }
+
+    @Override
+    public String getCategoryName() { return "Power Tools"; }
 }

@@ -34,4 +34,13 @@ public class Accessories extends Product {
         // Accessories usually have lower margins (5%)
         return getUnitPrice() * 1.05;
     }
+
+    @Override
+    public void setCategoryDetails(String details) {
+        this.compatibility = validateCompatibility(details);
+    }
+
+    @Override
+    public String getCategoryName() { return "Accessories"; }
+
 }
