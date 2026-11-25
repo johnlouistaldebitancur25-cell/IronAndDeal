@@ -13,7 +13,7 @@
 ---
 
 ## Project Overview
-**Iron & Deal** is an Management System tailored for a woodworking and hardware supply store. The application allows staff to record products, track inventory levels, process stock movements, and review reports through an intuitive menu-driven interface.
+**Iron & Deal** is a Management System tailored for a woodworking and hardware supply store. The application allows staff to record products, track inventory levels, process stock movements, and review reports through an intuitive menu-driven interface.
 
 The system is built strictly adhering to **Object-Oriented Programming (OOP)** principles, including:
 -   **Abstraction:** An abstract `Product` base class handling common logic.
