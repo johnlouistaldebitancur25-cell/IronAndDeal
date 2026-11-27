@@ -1,6 +1,6 @@
 package com.ironanddeal.model;
 
-public abstract class Product {
+public abstract class Product implements Sellable {
     // 1. Abstraction: Private fields for core data
     private final String id;
     private String name;
@@ -82,5 +82,10 @@ public abstract class Product {
     public String toString() {
         return String.format("%-10s | %-20s | $%.2f | Qty: %d | Reorder: %d",
                 id, name, unitPrice, quantity, reorderLevel);
+    }
+
+    @Override
+    public double getRetailValue() {
+        return calculateValue();
     }
 }

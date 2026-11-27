@@ -5,6 +5,9 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+import com.ironanddeal.exception.DuplicateIdException;
+import com.ironanddeal.exception.InsufficientStockException;
+
 public class InventoryManager {
     // Storage
     private final ArrayList<Product> products;
@@ -21,7 +24,7 @@ public class InventoryManager {
     public boolean addProduct(Product product) {
         // Check for duplicate IDs
         if (findProductById(product.getId()) != null) {
-            throw new IllegalArgumentException("Product with ID " + product.getId() + " already exists.");
+            throw new DuplicateIdException("Product with ID " + product.getId() + " already exists.");
         }
         products.add(product);
         logTransaction("ADD", product.getId(), product.getQuantity());
@@ -90,7 +93,7 @@ public class InventoryManager {
         if (p == null) return false;
 
         if (p.getQuantity() < quantity) {
-            throw new IllegalArgumentException("Not enough stock. Available: " + p.getQuantity());
+            throw new InsufficientStockException("Not enough stock. Available: " + p.getQuantity());
         }
 
         p.setQuantity(p.getQuantity() - quantity);
@@ -175,14 +178,14 @@ public class InventoryManager {
         for (Product p : products) {
             totalUnits += p.getQuantity();
             totalValue += p.getInventoryValue();
-            totalCalculatedValue += p.calculateValue(); // ✅ This silences the warning!
+            totalCalculatedValue += p.getRetailValue(); // ✅ This silences the warning!
 
             // Pure Polymorphism: No instanceof, no switch
             String cat = p.getCategoryName();
 
             catCount.merge(cat, 1, Integer::sum);
             catValue.merge(cat, p.getInventoryValue(), Double::sum);
-            catCalculatedValue.merge(cat, p.calculateValue(), Double::sum); // ✅ Also uses it here!
+            catCalculatedValue.merge(cat, p.getRetailValue(), Double::sum); // ✅ Also uses it here!
         }
 
         report.append(String.format("Total Products: %d\n", products.size()));

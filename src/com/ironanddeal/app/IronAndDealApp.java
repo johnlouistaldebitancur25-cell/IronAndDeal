@@ -1,5 +1,7 @@
 package com.ironanddeal.app;
 
+import com.ironanddeal.exception.DuplicateIdException;
+import com.ironanddeal.exception.InsufficientStockException;
 import com.ironanddeal.inventory.InventoryManager;
 import com.ironanddeal.model.*;
 import java.util.Scanner;
@@ -74,9 +76,9 @@ public class IronAndDealApp {
         }
     }
 
-    private static double getValidDouble() {
+    private static double getValidDouble(String prompt) {
         while (true) {
-            System.out.print("Enter Price: ");
+            System.out.print(prompt);
             if (scanner.hasNextDouble()) {
                 return scanner.nextDouble();
             } else {
@@ -103,7 +105,7 @@ public class IronAndDealApp {
         System.out.println("\n--- ADD PRODUCT ---");
         String id = getValidString("Enter ID: ");
         String name = getValidString("Enter Name: ");
-        double price = getValidDouble();
+        double price = getValidDouble("Enter Price: ");
         int qty = getValidInt("Enter Quantity: ");
         int reorder = getValidInt("Enter Reorder Level: ");
 
@@ -115,6 +117,7 @@ public class IronAndDealApp {
             4. Safety Gear
             """);
 
+        try {
         int catChoice = getValidInt("Category: ");
 
         Product p;
@@ -122,43 +125,49 @@ public class IronAndDealApp {
             case 1:
                 int wattage = getValidInt("Enter Wattage: ");
                 p = new PowerTool(id, name, price, qty, reorder, wattage);
+                // ✅ Cast 'p' to 'PowerTool' to use getWattage()
+                System.out.println("Added: " + ((PowerTool) p).getWattage() + "W " + name);
                 break;
             case 2:
                 String material = getValidString("Enter Material: ");
                 p = new HandTool(id, name, price, qty, reorder, material);
+                // ✅ Cast 'p' to 'HandTool' to use getMaterial()
+                System.out.println("Added: " + ((HandTool) p).getMaterial() + " " + name);
                 break;
             case 3:
                 String compat = getValidString("Enter Compatibility: ");
                 p = new Accessories(id, name, price, qty, reorder, compat);
+                // ✅ Cast 'p' to 'Accessories' to use getCompatibility()
+                System.out.println("Added: " + ((Accessories) p).getCompatibility() + " " + name);
                 break;
             case 4:
                 String cert = getValidString("Enter Certification: ");
                 p = new SafetyGear(id, name, price, qty, reorder, cert);
+                // ✅ Cast 'p' to 'SafetyGear' to use getCertification()
+                System.out.println("Added: " + ((SafetyGear) p).getCertification() + " " + name);
                 break;
             default:
                 System.out.println("Invalid category.");
                 return;
         }
 
-        manager.addProduct(p);
-        System.out.println("Product added successfully!");
-
-        try {
-            boolean success = manager.addProduct(p); // Capture the return value
+            boolean success = manager.addProduct(p);
             if (success) {
                 System.out.println("Product added successfully!");
             } else {
                 System.out.println("Failed to add product.");
             }
-        } catch (IllegalArgumentException e) {
-                System.out.println("Error: " + e.getMessage());
-            }
+        } catch (DuplicateIdException | IllegalArgumentException e) {
+            System.out.println("Error: " + e.getMessage());
+        }
     }
 
     private static void viewAllProducts() {
         System.out.println("\n--- ALL PRODUCTS ---");
         for (Product p : manager.getAllProducts()) {
-            System.out.println(p + " | " + p.getCategoryDetails());
+            // Use getCategoryDetails() to show the specific field (e.g., "1500W" or "Steel")
+            System.out.printf("%-10s | %-20s | $%.2f | Qty: %d | %s%n",
+                    p.getId(), p.getName(), p.getUnitPrice(), p.getQuantity(), p.getCategoryDetails());
         }
     }
 
@@ -190,8 +199,10 @@ public class IronAndDealApp {
             } else {
                 System.out.println("Error: Product not found.");
             }
-        } catch (IllegalArgumentException e) {
+        } catch (InsufficientStockException e) {
             System.out.println("Stock movement failed: " + e.getMessage());
+        } catch (IllegalArgumentException e) {
+            System.out.println("Invalid input: " + e.getMessage());
         }
     }
 
@@ -242,44 +253,53 @@ public class IronAndDealApp {
             return;
         }
 
-        // Show current values so user knows what they're changing
+        // Show current values
         System.out.println("Current: " + p + " | " + p.getCategoryDetails());
         System.out.println("(Press Enter to keep current value)\n");
 
-        // Get new values with fallback to current
         String name = scanner.nextLine().trim();
         if (name.isEmpty()) name = p.getName();
 
-        double price = getValidDouble();
+        double price = getValidDouble("New Price [" + p.getUnitPrice() + "]: ");
         int qty = getValidInt("New Quantity [" + p.getQuantity() + "]: ");
         int reorder = getValidInt("New Reorder Level [" + p.getReorderLevel() + "]: ");
 
-        // For category-specific field, we need to know what type it is
-        // But since we're headless, we just ask for the detail string
-        String details = getValidString("New Category Details [" + p.getCategoryDetails() + "]: ");
-
+        // ✅ Now we handle the category-specific field using the specific setters
         try {
-            manager.updateProduct(id, name, price, qty, reorder, details);
-            System.out.println("Product updated successfully!");
-            System.out.println("Updated: " + p + " | " + p.getCategoryDetails());
-        } catch (IllegalArgumentException e) {
-            System.out.println("Update failed: " + e.getMessage());
-        }
-
-        try {
-            boolean success = manager.updateProduct(id, name, price, qty, reorder, details);
-            if (success) {
-                System.out.println("Product updated successfully!");
-                System.out.println("Updated: " + p + " | " + p.getCategoryDetails());
-            } else {
-                System.out.println("Error: Product not found.");
+            switch (p) {
+                case PowerTool pt -> {
+                    int wattage = getValidInt("New Wattage [" + pt.getWattage() + "]: ");
+                    if (wattage >= 0) {
+                        pt.setWattage(wattage); // ✅ Uses the setter
+                    }
+                }
+                case HandTool ht -> {
+                    String material = getValidString("New Material [" + ht.getMaterial() + "]: ");
+                    if (!material.trim().isEmpty()) {
+                        ht.setMaterial(material); // ✅ Uses the setter
+                    }
+                }
+                case Accessories ac -> {
+                    String compat = getValidString("New Compatibility [" + ac.getCompatibility() + "]: ");
+                    if (!compat.trim().isEmpty()) {
+                        ac.setCompatibility(compat); // ✅ Uses the setter
+                    }
+                }
+                case SafetyGear sg -> {
+                    String cert = getValidString("New Certification [" + sg.getCertification() + "]: ");
+                    if (!cert.trim().isEmpty()) {
+                        sg.setCertification(cert); // ✅ Uses the setter
+                    }
+                }
+                default -> throw new IllegalStateException("Unexpected value: " + p);
             }
-        } catch (IllegalArgumentException e) {
-            System.out.println("Update failed: " + e.getMessage());
+        } catch (Exception e) {
+            System.out.println("Error updating category details: " + e.getMessage());
+            return; // Exit early if category update fails
         }
 
         try {
-            boolean success = manager.updateProduct(id, name, price, qty, reorder, details);
+            boolean success = manager.updateProduct(id, name, price, qty, reorder, p.getCategoryDetails());
             if (success) {
                 System.out.println("Product updated successfully!");
                 System.out.println("Updated: " + p + " | " + p.getCategoryDetails());

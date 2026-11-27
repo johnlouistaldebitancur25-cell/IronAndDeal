@@ -43,4 +43,8 @@ public class Accessories extends Product {
     @Override
     public String getCategoryName() { return "Accessories"; }
 
+    @Override
+    public double getRetailValue() {
+        return calculateValue();
+    }
 }
