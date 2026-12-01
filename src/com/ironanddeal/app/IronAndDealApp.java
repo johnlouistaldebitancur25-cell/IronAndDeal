@@ -37,6 +37,7 @@ public class IronAndDealApp {
                     case 10: sortProducts(); break;
                     case 11: exportReport(); break;
                     case 12: undoTransaction(); break;
+                    case 13: filterProducts(); break;
                     case 0:
                         try {
                             manager.saveToCSV("products.csv");
@@ -71,6 +72,7 @@ public class IronAndDealApp {
         10. Sort Products
         11. Export Summary Report
         12. Undo Last Transaction
+        13. Advanced Search and Filters
         0. Exit
         ========================================
         """;
@@ -387,5 +389,45 @@ public class IronAndDealApp {
     private static void undoTransaction() {
         System.out.println("\n--- UNDO LAST TRANSACTION ---");
         manager.undoLastTransaction();
+    }
+
+    private static void filterProducts() {
+        System.out.println("\n--- ADVANCED SEARCH / FILTER ---");
+        System.out.println("""
+            Filter by:
+            1. Category
+            2. Price Range
+            3. Stock Status
+            """);
+
+        String category = getValidString("Category (leave empty for all): ");
+        double minPrice = getValidDouble("Min Price (0 for none): ");
+        double maxPrice = getValidDouble("Max Price (999999 for none): ");
+        System.out.println("""
+            Stock Status:
+            1. Low Stock
+            2. Out of Stock
+            3. In Stock
+            """);
+        int stockChoice = getValidInt("Choose status (0 for none): ");
+        String stockStatus = switch (stockChoice) {
+            case 1 -> "Low";
+            case 2 -> "Out";
+            case 3 -> "In-Stock";
+            default -> "";
+        };
+
+        var results = manager.filterProducts(category.isEmpty() ? null : category, minPrice, maxPrice, stockStatus);
+
+        if (results.isEmpty()) {
+            System.out.println("No products match your filters.");
+        } else {
+            System.out.println("\n--- MATCHED PRODUCTS ---");
+            for (Product p : results) {
+                System.out.printf("%-10s | %-20s | $%.2f | Qty: %d | %s: %s%n",
+                        p.getId(), p.getName(), p.getUnitPrice(), p.getQuantity(),
+                        p.getCategoryName(), p.getCategoryDetails());
+            }
+        }
     }
 }

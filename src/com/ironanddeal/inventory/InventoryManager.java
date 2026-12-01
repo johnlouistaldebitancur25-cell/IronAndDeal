@@ -342,4 +342,49 @@ public class InventoryManager {
             System.out.println("Undo failed: " + e.getMessage());
         }
     }
+
+    // Advanced Search and Filters
+    public List<Product> filterProducts(String category, double minPrice, double maxPrice, String stockStatus) {
+        List<Product> results = new ArrayList<>();
+
+        for (Product p : products) {
+            // Filter by Category
+            if (category != null && !category.isEmpty()) {
+                if (!p.getCategoryName().equalsIgnoreCase(category)) {
+                    continue;
+                }
+            }
+
+            // Filter by Price Range
+            if (minPrice > 0 || maxPrice < p.getUnitPrice()) {
+                if (p.getUnitPrice() < minPrice || p.getUnitPrice() > maxPrice) {
+                    continue;
+                }
+            }
+
+            // Filter by Stock Status
+            if (stockStatus != null && !stockStatus.isEmpty()) {
+                boolean isLow = p.getQuantity() <= p.getReorderLevel();
+                boolean isOutOf = p.getQuantity() == 0;
+
+                switch (stockStatus.toLowerCase()) {
+                    case "low":
+                        if (!isLow) continue;
+                        break;
+                    case "out":
+                        if (!isOutOf) continue;
+                        break;
+                    case "in-stock":
+                        if (isOutOf || isLow) continue;
+                        break;
+                    default:
+                        continue;
+                }
+            }
+
+            results.add(p);
+        }
+
+        return results;
+    }
 }
