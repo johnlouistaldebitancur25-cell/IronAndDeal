@@ -30,7 +30,7 @@ public class PowerTool extends Product {
     // 3. Polymorphism: Override the first abstract method
     @Override
     public String getCategoryDetails() {
-        return wattage + "W Motor";
+        return String.valueOf(wattage);
     }
 
     // 3. Polymorphism: Override the second abstract method
@@ -52,4 +52,6 @@ public class PowerTool extends Product {
 
     @Override
     public String getCategoryName() { return "Power Tools"; }
+
+
 }

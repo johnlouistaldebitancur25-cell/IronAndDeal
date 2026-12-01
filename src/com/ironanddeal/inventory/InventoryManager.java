@@ -1,12 +1,19 @@
+// project
 package com.ironanddeal.inventory;
-
 import com.ironanddeal.model.*;
+// java
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-
+// custom exceptions
 import com.ironanddeal.exception.DuplicateIdException;
 import com.ironanddeal.exception.InsufficientStockException;
+// Data persistance
+import java.io.PrintWriter;
+import java.io.File;
+import java.io.IOException;
+import java.io.BufferedReader;
+import java.io.FileReader;
 
 public class InventoryManager {
     // Storage
@@ -203,5 +210,75 @@ public class InventoryManager {
         }
 
         return report.toString();
+    }
+
+    // Data Persistence Section
+
+    public void saveToCSV(String filename) throws IOException {
+        try (PrintWriter writer = new PrintWriter(filename)) {
+            // Header row
+            writer.println("id,name,price,quantity,reorder,categoryName,categoryValue");
+
+            for (Product p : products) {
+                // Escape commas in text fields by wrapping in quotes
+                String name = "\"" + p.getName().replace("\"", "\"\"") + "\"";
+                String catName = "\"" + p.getCategoryName().replace("\"", "\"\"") + "\"";
+                String catVal = "\"" + p.getCategoryDetails().replace("\"", "\"\"") + "\"";
+
+                writer.printf("%s,%s,%.2f,%d,%d,%s,%s%n",
+                        p.getId(),
+                        name,
+                        p.getUnitPrice(),
+                        p.getQuantity(),
+                        p.getReorderLevel(),
+                        catName,
+                        catVal);
+            }
+        }
+    }
+
+    public void loadFromCSV(String filename) {
+        File file = new File(filename);
+        if (!file.exists()) {
+            System.out.println("No saved data found. Loading sample data.");
+            return; // Caller should load samples if this returns empty
+        }
+
+        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
+            String line;
+            boolean firstLine = true;
+
+            while ((line = reader.readLine()) != null) {
+                if (firstLine) { firstLine = false; continue; } // Skip header
+
+                try {
+                    // Split by comma, but respect quoted strings
+                    String[] parts = line.split(",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)", -1);
+                    String id = parts[0];
+                    String name = parts[1].replaceAll("^\"|\"$", "");
+                    double price = Double.parseDouble(parts[2]);
+                    int qty = Integer.parseInt(parts[3]);
+                    int reorder = Integer.parseInt(parts[4]);
+                    String catName = parts[5].replaceAll("^\"|\"$", "");
+                    String catVal = parts[6].replaceAll("^\"|\"$", "");
+
+                    Product p = switch (catName) {
+                        case "Power Tools" -> new PowerTool(id, name, price, qty, reorder, Integer.parseInt(catVal));
+                        case "Hand Tools" -> new HandTool(id, name, price, qty, reorder, catVal);
+                        case "Accessories" -> new Accessories(id, name, price, qty, reorder, catVal);
+                        case "Safety Gear" -> new SafetyGear(id, name, price, qty, reorder, catVal);
+                        default -> null;
+                    };
+
+                    if (p != null && findProductById(id) == null) {
+                        products.add(p);
+                    }
+                } catch (Exception e) {
+                    System.out.println("Skipping malformed line: " + line);
+                }
+            }
+        } catch (IOException e) {
+            System.out.println("Error reading file: " + e.getMessage());
+        }
     }
 }

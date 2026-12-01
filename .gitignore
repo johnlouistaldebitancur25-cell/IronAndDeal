@@ -31,3 +31,6 @@ bin/
 
 ### exclude .class files
 *.class
+
+### exclude products.csv
+products.csv

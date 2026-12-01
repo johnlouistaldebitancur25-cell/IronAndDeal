@@ -26,7 +26,7 @@ public class SafetyGear extends Product {
 
     @Override
     public String getCategoryDetails() {
-        return certification + " Certified";
+        return certification;
     }
 
     @Override

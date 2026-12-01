@@ -4,6 +4,8 @@ import com.ironanddeal.exception.DuplicateIdException;
 import com.ironanddeal.exception.InsufficientStockException;
 import com.ironanddeal.inventory.InventoryManager;
 import com.ironanddeal.model.*;
+
+import java.io.IOException;
 import java.util.Scanner;
 
 public class IronAndDealApp {
@@ -11,7 +13,10 @@ public class IronAndDealApp {
     private static final Scanner scanner = new Scanner(System.in);
 
      static void main() {
-        loadSampleData();
+         manager.loadFromCSV("products.csv");
+         if (manager.getAllProducts().isEmpty()) {
+             loadSampleData();
+         }
 
         int choice;
         do {
@@ -31,8 +36,12 @@ public class IronAndDealApp {
                     case 9: deleteProduct(); break;
                     case 10: sortProducts(); break;
                     case 0:
-                        System.out.println("Saving data... Goodbye!");
-                        // Persistence logic will go here later
+                        try {
+                            manager.saveToCSV("products.csv");
+                            System.out.println("Saving data... Goodbye!");
+                        } catch (IOException e) {
+                            System.out.println("Could not save: " + e.getMessage());
+                        }
                         break;
                     default:
                         System.out.println("Invalid option. Try again.");
@@ -165,9 +174,10 @@ public class IronAndDealApp {
     private static void viewAllProducts() {
         System.out.println("\n--- ALL PRODUCTS ---");
         for (Product p : manager.getAllProducts()) {
-            // Use getCategoryDetails() to show the specific field (e.g., "1500W" or "Steel")
-            System.out.printf("%-10s | %-20s | $%.2f | Qty: %d | %s%n",
-                    p.getId(), p.getName(), p.getUnitPrice(), p.getQuantity(), p.getCategoryDetails());
+            // Replace the old print statement with this printf
+            System.out.printf("%-10s | %-20s | $%.2f | Qty: %d | %s: %s%n",
+                    p.getId(), p.getName(), p.getUnitPrice(), p.getQuantity(),
+                    p.getCategoryName(), p.getCategoryDetails());
         }
     }
 

@@ -28,7 +28,7 @@ public class HandTool extends Product {
     // Polymorphism: Override Category Details
     @Override
     public String getCategoryDetails() {
-        return material + " Material";
+        return material;
     }
 
     // Polymorphism: Override Value Calculation

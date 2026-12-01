@@ -26,7 +26,7 @@ public class Accessories extends Product {
 
     @Override
     public String getCategoryDetails() {
-        return "Fits: " + compatibility;
+        return compatibility;
     }
 
     @Override
@@ -41,7 +41,9 @@ public class Accessories extends Product {
     }
 
     @Override
-    public String getCategoryName() { return "Accessories"; }
+    public String getCategoryName() {
+        return "Accessories";
+    }
 
     @Override
     public double getRetailValue() {
