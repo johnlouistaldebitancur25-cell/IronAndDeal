@@ -291,4 +291,15 @@ public class InventoryManager {
             default -> null;
         };
     }
+
+    // Bonus feature: Report Export
+    public void exportSummaryReport(String filename) {
+        try (PrintWriter writer = new PrintWriter(filename)) {
+            // Write the exact same string that the console report uses
+            writer.print(getSummaryReport());
+            System.out.println("Report exported successfully to: " + filename);
+        } catch (IOException e) {
+            System.out.println("Error exporting report: " + e.getMessage());
+        }
+    }
 }
