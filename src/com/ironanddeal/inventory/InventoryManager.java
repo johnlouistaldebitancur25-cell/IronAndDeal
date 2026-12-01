@@ -8,7 +8,7 @@ import java.util.List;
 // custom exceptions
 import com.ironanddeal.exception.DuplicateIdException;
 import com.ironanddeal.exception.InsufficientStockException;
-// Data persistence
+// File IO for data persistence
 import java.io.PrintWriter;
 import java.io.File;
 import java.io.IOException;
