@@ -292,7 +292,7 @@ public class InventoryManager {
         };
     }
 
-    // Bonus feature: Report Export
+    // Report Export feature
     public void exportSummaryReport(String filename) {
         try (PrintWriter writer = new PrintWriter(filename)) {
             // Write the exact same string that the console report uses
@@ -300,6 +300,46 @@ public class InventoryManager {
             System.out.println("Report exported successfully to: " + filename);
         } catch (IOException e) {
             System.out.println("Error exporting report: " + e.getMessage());
+        }
+    }
+
+    // Undo Last Transaction
+    public void undoLastTransaction() {
+        if (transactions.isEmpty()) {
+            System.out.println("No transactions to undo.");
+            return;
+        }
+
+        // Get the last transaction
+        StockTransaction lastTx = transactions.getLast();
+
+        // If it's already an undo, we can't undo it further
+        if (lastTx.getType().equals("UNDO")) {
+            System.out.println("Cannot undo an undo.");
+            return;
+        }
+
+        Product p = findProductById(lastTx.getProductId());
+        if (p == null) {
+            System.out.println("Error: Product not found for undo.");
+            return;
+        }
+
+        // Reverse the action
+        try {
+            if (lastTx.getType().equals("STOCK_OUT")) {
+                // If we took stock out, we put it back in
+                stockIn(lastTx.getProductId(), lastTx.getQuantity());
+                System.out.println("Undid STOCK_OUT for " + p.getName() + ". Stock returned.");
+            } else if (lastTx.getType().equals("STOCK_IN")) {
+                // If we put stock in, we take it out
+                stockOut(lastTx.getProductId(), lastTx.getQuantity());
+                System.out.println("Undid STOCK_IN for " + p.getName() + ". Stock removed.");
+            } else {
+                System.out.println("Cannot undo " + lastTx.getType() + " transactions.");
+            }
+        } catch (Exception e) {
+            System.out.println("Undo failed: " + e.getMessage());
         }
     }
 }

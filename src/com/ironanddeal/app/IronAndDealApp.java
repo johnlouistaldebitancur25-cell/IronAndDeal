@@ -36,6 +36,7 @@ public class IronAndDealApp {
                     case 9: deleteProduct(); break;
                     case 10: sortProducts(); break;
                     case 11: exportReport(); break;
+                    case 12: undoTransaction(); break;
                     case 0:
                         try {
                             manager.saveToCSV("products.csv");
@@ -69,6 +70,7 @@ public class IronAndDealApp {
         9. Delete Product
         10. Sort Products
         11. Export Summary Report
+        12. Undo Last Transaction
         0. Exit
         ========================================
         """;
@@ -373,12 +375,17 @@ public class IronAndDealApp {
             default: System.out.println("Invalid option."); return;
         }
         System.out.println("Products sorted.\n");
-        viewAllProducts(); // Show the result immediatel
+        viewAllProducts(); // Show the result immediately
     }
 
     private static void exportReport() {
         System.out.println("\n--- EXPORT REPORT ---");
         String filename = getValidString("Enter filename (e.g., report.txt): ");
         manager.exportSummaryReport(filename);
+    }
+
+    private static void undoTransaction() {
+        System.out.println("\n--- UNDO LAST TRANSACTION ---");
+        manager.undoLastTransaction();
     }
 }
