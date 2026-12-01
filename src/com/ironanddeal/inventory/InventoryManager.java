@@ -8,7 +8,7 @@ import java.util.List;
 // custom exceptions
 import com.ironanddeal.exception.DuplicateIdException;
 import com.ironanddeal.exception.InsufficientStockException;
-// Data persistance
+// Data persistence
 import java.io.PrintWriter;
 import java.io.File;
 import java.io.IOException;
@@ -237,6 +237,11 @@ public class InventoryManager {
         }
     }
 
+    // private helper method for string cleaning
+    private String cleanCSVField(String field) {
+        return field.replaceAll("^\"|\"$", "");
+    }
+
     public void loadFromCSV(String filename) {
         File file = new File(filename);
         if (!file.exists()) {
@@ -255,20 +260,8 @@ public class InventoryManager {
                     // Split by comma, but respect quoted strings
                     String[] parts = line.split(",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)", -1);
                     String id = parts[0];
-                    String name = parts[1].replaceAll("^\"|\"$", "");
-                    double price = Double.parseDouble(parts[2]);
-                    int qty = Integer.parseInt(parts[3]);
-                    int reorder = Integer.parseInt(parts[4]);
-                    String catName = parts[5].replaceAll("^\"|\"$", "");
-                    String catVal = parts[6].replaceAll("^\"|\"$", "");
 
-                    Product p = switch (catName) {
-                        case "Power Tools" -> new PowerTool(id, name, price, qty, reorder, Integer.parseInt(catVal));
-                        case "Hand Tools" -> new HandTool(id, name, price, qty, reorder, catVal);
-                        case "Accessories" -> new Accessories(id, name, price, qty, reorder, catVal);
-                        case "Safety Gear" -> new SafetyGear(id, name, price, qty, reorder, catVal);
-                        default -> null;
-                    };
+                    Product p = getP(parts, id);
 
                     if (p != null && findProductById(id) == null) {
                         products.add(p);
@@ -280,5 +273,22 @@ public class InventoryManager {
         } catch (IOException e) {
             System.out.println("Error reading file: " + e.getMessage());
         }
+    }
+
+    private Product getP(String[] parts, String id) {
+        String name = cleanCSVField(parts[1]);
+        double price = Double.parseDouble(parts[2]);
+        int qty = Integer.parseInt(parts[3]);
+        int reorder = Integer.parseInt(parts[4]);
+        String catName = cleanCSVField(parts[5]);
+        String catVal = cleanCSVField(parts[6]);
+
+        return switch (catName) {
+            case "Power Tools" -> new PowerTool(id, name, price, qty, reorder, Integer.parseInt(catVal));
+            case "Hand Tools" -> new HandTool(id, name, price, qty, reorder, catVal);
+            case "Accessories" -> new Accessories(id, name, price, qty, reorder, catVal);
+            case "Safety Gear" -> new SafetyGear(id, name, price, qty, reorder, catVal);
+            default -> null;
+        };
     }
 }
