@@ -12,11 +12,11 @@ public class IronAndDealApp {
     private static final InventoryManager manager = new InventoryManager();
     private static final Scanner scanner = new Scanner(System.in);
 
-     static void main() {
-         manager.loadFromCSV("products.csv");
-         if (manager.getAllProducts().isEmpty()) {
-             loadSampleData();
-         }
+    public static void main(String[] args) {
+        manager.loadFromCSV("products.csv");
+        if (manager.getAllProducts().isEmpty()) {
+            loadSampleData();
+        }
 
         int choice;
         do {
@@ -83,10 +83,12 @@ public class IronAndDealApp {
         while (true) {
             System.out.print(prompt);
             if (scanner.hasNextInt()) {
-                return scanner.nextInt();
+                int val = scanner.nextInt();
+                scanner.nextLine(); // Consume trailing newline
+                return val;
             } else {
                 System.out.println("Invalid input. Please enter a number.");
-                scanner.next(); // Clear bad input
+                scanner.nextLine(); // Clear bad input
             }
         }
     }
@@ -95,10 +97,12 @@ public class IronAndDealApp {
         while (true) {
             System.out.print(prompt);
             if (scanner.hasNextDouble()) {
-                return scanner.nextDouble();
+                double val = scanner.nextDouble();
+                scanner.nextLine(); // Consume trailing newline
+                return val;
             } else {
                 System.out.println("Invalid input. Please enter a price.");
-                scanner.next(); // Clear bad input
+                scanner.nextLine(); // Clear bad input
             }
         }
     }
@@ -112,6 +116,18 @@ public class IronAndDealApp {
             }
             System.out.println("Input cannot be empty.");
         }
+    }
+
+    // --- CLI Formatting Helper (Preserves raw values for CSV persistence) ---
+
+    private static String formatCategoryDetails(Product p) {
+        return switch (p) {
+            case PowerTool pt -> pt.getCategoryDetails() + "W motor";
+            case HandTool ht -> "Material: " + ht.getCategoryDetails();
+            case Accessories ac -> "Compatibility: " + ac.getCategoryDetails();
+            case SafetyGear sg -> "Certification: " + sg.getCategoryDetails();
+            default -> p.getCategoryDetails();
+        };
     }
 
     // --- Feature Implementations ---
@@ -133,38 +149,34 @@ public class IronAndDealApp {
             """);
 
         try {
-        int catChoice = getValidInt("Category: ");
+            int catChoice = getValidInt("Category: ");
 
-        Product p;
-        switch (catChoice) {
-            case 1:
-                int wattage = getValidInt("Enter Wattage: ");
-                p = new PowerTool(id, name, price, qty, reorder, wattage);
-                // ✅ Cast 'p' to 'PowerTool' to use getWattage()
-                System.out.println("Added: " + ((PowerTool) p).getWattage() + "W " + name);
-                break;
-            case 2:
-                String material = getValidString("Enter Material: ");
-                p = new HandTool(id, name, price, qty, reorder, material);
-                // ✅ Cast 'p' to 'HandTool' to use getMaterial()
-                System.out.println("Added: " + ((HandTool) p).getMaterial() + " " + name);
-                break;
-            case 3:
-                String compat = getValidString("Enter Compatibility: ");
-                p = new Accessories(id, name, price, qty, reorder, compat);
-                // ✅ Cast 'p' to 'Accessories' to use getCompatibility()
-                System.out.println("Added: " + ((Accessories) p).getCompatibility() + " " + name);
-                break;
-            case 4:
-                String cert = getValidString("Enter Certification: ");
-                p = new SafetyGear(id, name, price, qty, reorder, cert);
-                // ✅ Cast 'p' to 'SafetyGear' to use getCertification()
-                System.out.println("Added: " + ((SafetyGear) p).getCertification() + " " + name);
-                break;
-            default:
-                System.out.println("Invalid category.");
-                return;
-        }
+            Product p;
+            switch (catChoice) {
+                case 1:
+                    int wattage = getValidInt("Enter Wattage: ");
+                    p = new PowerTool(id, name, price, qty, reorder, wattage);
+                    System.out.println("Added: " + ((PowerTool) p).getWattage() + "W motor " + name);
+                    break;
+                case 2:
+                    String material = getValidString("Enter Material: ");
+                    p = new HandTool(id, name, price, qty, reorder, material);
+                    System.out.println("Added: Material: " + ((HandTool) p).getMaterial() + " " + name);
+                    break;
+                case 3:
+                    String compat = getValidString("Enter Compatibility: ");
+                    p = new Accessories(id, name, price, qty, reorder, compat);
+                    System.out.println("Added: Compatibility: " + ((Accessories) p).getCompatibility() + " " + name);
+                    break;
+                case 4:
+                    String cert = getValidString("Enter Certification: ");
+                    p = new SafetyGear(id, name, price, qty, reorder, cert);
+                    System.out.println("Added: Certification: " + ((SafetyGear) p).getCertification() + " " + name);
+                    break;
+                default:
+                    System.out.println("Invalid category.");
+                    return;
+            }
 
             boolean success = manager.addProduct(p);
             if (success) {
@@ -180,10 +192,9 @@ public class IronAndDealApp {
     private static void viewAllProducts() {
         System.out.println("\n--- ALL PRODUCTS ---");
         for (Product p : manager.getAllProducts()) {
-            // Replace the old print statement with this printf
-            System.out.printf("%-10s | %-20s | $%.2f | Qty: %d | %s: %s%n",
+            System.out.printf("%-10s | %-20s | $%.2f | Qty: %d | %s (%s)%n",
                     p.getId(), p.getName(), p.getUnitPrice(), p.getQuantity(),
-                    p.getCategoryName(), p.getCategoryDetails());
+                    p.getCategoryName(), formatCategoryDetails(p));
         }
     }
 
@@ -193,7 +204,7 @@ public class IronAndDealApp {
         if (results.isEmpty()) {
             System.out.println("No products found.");
         } else {
-            results.forEach(p -> System.out.println(p + " | " + p.getCategoryDetails()));
+            results.forEach(p -> System.out.println(p + " | " + formatCategoryDetails(p)));
         }
     }
 
@@ -227,7 +238,7 @@ public class IronAndDealApp {
         if (lowStock.isEmpty()) {
             System.out.println("All stock levels are healthy.");
         } else {
-            lowStock.forEach(p -> System.out.println("LOW STOCK: " + p.getName()));
+            lowStock.forEach(p -> System.out.println("LOW STOCK: " + p.getName() + " (" + formatCategoryDetails(p) + ")"));
         }
     }
 
@@ -238,7 +249,6 @@ public class IronAndDealApp {
     private static void showHistory() {
         System.out.println("\n--- TRANSACTION HISTORY ---");
         for (StockTransaction t : manager.getTransactionHistory()) {
-            // Now you are actually using getType, getProductId, getQuantity, getTimestamp
             System.out.printf("%-20s | %-10s | %-8s | Qty: %d%n",
                     t.getTimestamp(),
                     t.getType(),
@@ -248,7 +258,6 @@ public class IronAndDealApp {
     }
 
     private static void loadSampleData() {
-        // Preloaded sample data (8 items)
         manager.addProduct(new PowerTool("PT-01", "Circular Saw", 150.00, 10, 5, 1500));
         manager.addProduct(new PowerTool("PT-02", "Cordless Drill", 90.00, 15, 5, 18));
         manager.addProduct(new HandTool("HT-01", "Chisel Set", 45.00, 20, 10, "High-Carbon Steel"));
@@ -269,10 +278,10 @@ public class IronAndDealApp {
             return;
         }
 
-        // Show current values
-        System.out.println("Current: " + p + " | " + p.getCategoryDetails());
+        System.out.println("Current: " + p + " | " + formatCategoryDetails(p));
         System.out.println("(Press Enter to keep current value)\n");
 
+        System.out.print("New Name [" + p.getName() + "]: ");
         String name = scanner.nextLine().trim();
         if (name.isEmpty()) name = p.getName();
 
@@ -280,45 +289,44 @@ public class IronAndDealApp {
         int qty = getValidInt("New Quantity [" + p.getQuantity() + "]: ");
         int reorder = getValidInt("New Reorder Level [" + p.getReorderLevel() + "]: ");
 
-        // ✅ Now we handle the category-specific field using the specific setters
         try {
             switch (p) {
                 case PowerTool pt -> {
                     int wattage = getValidInt("New Wattage [" + pt.getWattage() + "]: ");
                     if (wattage >= 0) {
-                        pt.setWattage(wattage); // ✅ Uses the setter
+                        pt.setWattage(wattage);
                     }
                 }
                 case HandTool ht -> {
                     String material = getValidString("New Material [" + ht.getMaterial() + "]: ");
                     if (!material.trim().isEmpty()) {
-                        ht.setMaterial(material); // ✅ Uses the setter
+                        ht.setMaterial(material);
                     }
                 }
                 case Accessories ac -> {
                     String compat = getValidString("New Compatibility [" + ac.getCompatibility() + "]: ");
                     if (!compat.trim().isEmpty()) {
-                        ac.setCompatibility(compat); // ✅ Uses the setter
+                        ac.setCompatibility(compat);
                     }
                 }
                 case SafetyGear sg -> {
                     String cert = getValidString("New Certification [" + sg.getCertification() + "]: ");
                     if (!cert.trim().isEmpty()) {
-                        sg.setCertification(cert); // ✅ Uses the setter
+                        sg.setCertification(cert);
                     }
                 }
                 default -> throw new IllegalStateException("Unexpected value: " + p);
             }
         } catch (Exception e) {
             System.out.println("Error updating category details: " + e.getMessage());
-            return; // Exit early if category update fails
+            return;
         }
 
         try {
             boolean success = manager.updateProduct(id, name, price, qty, reorder, p.getCategoryDetails());
             if (success) {
                 System.out.println("Product updated successfully!");
-                System.out.println("Updated: " + p + " | " + p.getCategoryDetails());
+                System.out.println("Updated: " + p + " | " + formatCategoryDetails(p));
             } else {
                 System.out.println("Error: Product not found.");
             }
@@ -337,15 +345,8 @@ public class IronAndDealApp {
             return;
         }
 
-        System.out.println("You are about to delete: " + p + " | " + p.getCategoryDetails());
+        System.out.println("You are about to delete: " + p + " | " + formatCategoryDetails(p));
         String confirm = getValidString("Are you sure? (Y/N): ");
-
-        if (confirm.equalsIgnoreCase("Y")) {
-            manager.deleteProduct(id);
-            System.out.println("Product deleted successfully.");
-        } else {
-            System.out.println("Deletion cancelled.");
-        }
 
         if (confirm.equalsIgnoreCase("Y")) {
             boolean success = manager.deleteProduct(id);
@@ -377,7 +378,7 @@ public class IronAndDealApp {
             default: System.out.println("Invalid option."); return;
         }
         System.out.println("Products sorted.\n");
-        viewAllProducts(); // Show the result immediately
+        viewAllProducts();
     }
 
     private static void exportReport() {
@@ -393,14 +394,8 @@ public class IronAndDealApp {
 
     private static void filterProducts() {
         System.out.println("\n--- ADVANCED SEARCH / FILTER ---");
-        System.out.println("""
-            Filter by:
-            1. Category
-            2. Price Range
-            3. Stock Status
-            """);
-
-        String category = getValidString("Category (leave empty for all): ");
+        System.out.print("Category (leave empty for all): ");
+        String category = scanner.nextLine().trim();
         double minPrice = getValidDouble("Min Price (0 for none): ");
         double maxPrice = getValidDouble("Max Price (999999 for none): ");
         System.out.println("""
@@ -424,9 +419,9 @@ public class IronAndDealApp {
         } else {
             System.out.println("\n--- MATCHED PRODUCTS ---");
             for (Product p : results) {
-                System.out.printf("%-10s | %-20s | $%.2f | Qty: %d | %s: %s%n",
+                System.out.printf("%-10s | %-20s | $%.2f | Qty: %d | %s (%s)%n",
                         p.getId(), p.getName(), p.getUnitPrice(), p.getQuantity(),
-                        p.getCategoryName(), p.getCategoryDetails());
+                        p.getCategoryName(), formatCategoryDetails(p));
             }
         }
     }
