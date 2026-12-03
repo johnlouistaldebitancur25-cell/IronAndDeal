@@ -25,6 +25,48 @@ The "deal" part of the project name comes from the traditional term used in the 
 
 ---
 
+### Core Components
+- **`Product` (Abstract Class) & `Sellable` (Interface):** Defines the blueprint for all inventory items, enforcing input validation and retail value computation (`getRetailValue()`).
+- **`PowerTool`, `HandTool`, `Accessories`, `SafetyGear`:** Concrete subclasses implementing category-specific valuation rules and attributes.
+- **`StockTransaction`:** Immutable-style record capturing transaction type, product ID, quantity, and timestamp for auditing and undo support.
+- **`InventoryManager`:** The headless "brain" of the system containing zero UI code. Manages `ArrayList<Product>` and `ArrayList<StockTransaction>`, CRUD operations, recursive low-stock detection, multi-criteria filtering, sorting, reporting, undo logic, and CSV I/O.
+- **`IronAndDealApp` (CLI) & `IronAndDealGUI` (Swing):** Dual user interfaces acting purely as wrappers around `InventoryManager`, handling user input, validation, and custom `Graphics2D` vector catalog illustrations.
+
+---
+
+### Required Features Checklist (12/12 Implemented)
+- [✔] **Add Product:** Choose category, enter details, and reject duplicate IDs (`DuplicateIdException`).
+- [✔] **View All Products:** Displays ID, name, category, price, quantity, and category-specific details in an aligned layout.
+- [✔] **Search Product:** Exact match by Product ID and case-insensitive partial match by Name.
+- [✔] **Update Product:** Edit name, unit price, quantity, reorder level, and category-specific attributes.
+- [✔] **Delete Product:** Removes product after explicit user confirmation (`Y/N`).
+- [✔] **Stock In / Stock Out:** Processes restocks and sales/issues while blocking stock-outs exceeding available quantity (`InsufficientStockException`).
+- [✔] **Low-Stock Alerts:** Lists all items at or below reorder level using recursion and triggers immediate warnings after low-stock deductions.
+- [✔] **Sort Products:** Sorts inventory by Name, Price, or Quantity in both Ascending and Descending order.
+- [✔] **Summary Report:** Displays total products, total units, total inventory value, category breakdown, and low-stock items.
+- [✔] **Transaction History:** Records every Add, Update, Delete, Stock-In, Stock-Out, and Undo action in `StockTransaction` objects.
+- [✔] **Input Validation:** Handles non-numeric entries, negative numbers, blank strings, and out-of-range choices gracefully without crashing.
+- [✔] **Preloaded Sample Data:** Starts with 8 preloaded products across all 4 categories (`PT-01` to `SG-02`).
+
+---
+
+### Bonus Features Checklist (Capped at +20 Points)
+*(Total implemented: +32 points — qualifies for the maximum **+20 bonus cap**)*
+- [✔] **File Persistence (+6 pts):** Automatically saves and loads products to/from `products.csv` with graceful missing-file handling.
+- [ ] **User Login and Roles (+5 pts):** Admin and Staff login roles.
+- [ ] **Point-of-Sale Module (+5 pts):** Multi-item cart with discounts and receipt computation.
+- [✔] **Custom Exceptions (+3 pts):** `DuplicateIdException` and `InsufficientStockException` handled via `try-catch` in the UI.
+- [✔] **Interfaces (+3 pts):** `Sellable` interface implemented across the product hierarchy.
+- [ ] **Supplier Management (+4 pts):** Supplier linking and per-supplier restock lists.
+- [ ] **Expiry and Warranty Alerts (+3 pts):** Date-based expiration/warranty tracking.
+- [✔] **Advanced Search and Filters (+3 pts):** Combined filtering by category, price range, and stock status (`Low`, `Out`, `In-Stock`).
+- [✔] **Report Export (+3 pts):** Exports formatted inventory summary reports to `.txt` files.
+- [✔] **Undo Last Transaction (+4 pts):** Reverses the most recent stock movement and logs the reversal.
+- [ ] **Analytics Dashboard (+3 pts):** Top-N best sellers and slow movers analytics.
+- [✔] **Graphical Interface (+10 pts):** Complete Java Swing desktop GUI (`IronAndDealGUI`) with full CLI feature parity and custom `Graphics2D` illustrations.
+
+---
+
 ## How to Run
 1.  **Prerequisites:** Java JDK 26 or higher.
 2.  **Setup:** Open the project in **IntelliJ IDEA**.

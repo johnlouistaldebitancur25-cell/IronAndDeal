@@ -1,0 +1,149 @@
+classDiagram
+    direction TB
+
+    namespace model {
+        class Sellable {
+            <<interface>>
+            +getRetailValue() double
+        }
+
+        class Product {
+            <<abstract>>
+            -String id
+            -String name
+            -double unitPrice
+            -int quantity
+            -int reorderLevel
+            +getId() String
+            +getName() String
+            +getUnitPrice() double
+            +getQuantity() int
+            +getReorderLevel() int
+            +setName(String) void
+            +setUnitPrice(double) void
+            +setQuantity(int) void
+            +setReorderLevel(int) void
+            +getInventoryValue() double
+            +getRetailValue() double
+            +getCategoryDetails()* String
+            +calculateValue()* double
+            +getCategoryName()* String
+            +setCategoryDetails(String)* void
+        }
+
+        class PowerTool {
+            -int wattage
+            +getWattage() int
+            +setWattage(int) void
+            +getCategoryDetails() String
+            +calculateValue() double
+            +getCategoryName() String
+            +setCategoryDetails(String) void
+        }
+
+        class HandTool {
+            -String material
+            +getMaterial() String
+            +setMaterial(String) void
+            +getCategoryDetails() String
+            +calculateValue() double
+            +getCategoryName() String
+            +setCategoryDetails(String) void
+        }
+
+        class Accessories {
+            -String compatibility
+            +getCompatibility() String
+            +setCompatibility(String) void
+            +getCategoryDetails() String
+            +calculateValue() double
+            +getCategoryName() String
+            +setCategoryDetails(String) void
+        }
+
+        class SafetyGear {
+            -String certification
+            +getCertification() String
+            +setCertification(String) void
+            +getCategoryDetails() String
+            +calculateValue() double
+            +getCategoryName() String
+            +setCategoryDetails(String) void
+        }
+
+        class StockTransaction {
+            -String type
+            -String productId
+            -int quantity
+            -String timestamp
+            +getType() String
+            +getProductId() String
+            +getQuantity() int
+            +getTimestamp() String
+        }
+    }
+
+    namespace inventory {
+        class InventoryManager {
+            -List~Product~ inventory
+            -List~StockTransaction~ transactions
+            +addProduct(Product) boolean
+            +findProductById(String) Product
+            +searchByName(String) List~Product~
+            +getAllProducts() List~Product~
+            +updateProduct(String, String, double, int, int, String) boolean
+            +deleteProduct(String) boolean
+            +stockIn(String, int) boolean
+            +stockOut(String, int) boolean
+            +getLowStockProducts() List~Product~
+            +findLowStockRecursive(int) List~Product~
+            +filterProducts(String, double, double, String) List~Product~
+            +sortByName(boolean) void
+            +sortByPrice(boolean) void
+            +sortByQuantity(boolean) void
+            +undoLastTransaction() void
+            +getSummaryReport() String
+            +exportSummaryReport(String) void
+            +saveToCSV(String) void
+            +loadFromCSV(String) void
+        }
+    }
+
+    namespace exception {
+        class DuplicateIdException {
+            <<exception>>
+        }
+        class InsufficientStockException {
+            <<exception>>
+        }
+    }
+
+    namespace app {
+        class IronAndDealApp {
+            -InventoryManager manager$
+            -Scanner scanner$
+            +main(String[])$ void
+            -formatCategoryDetails(Product)$ String
+        }
+
+        class IronAndDealGUI {
+            -InventoryManager manager
+            -JList~ProductItem~ productList
+            +main(String[])$ void
+            -formatCategoryDetails(Product)$ String
+        }
+    }
+
+    Sellable <|.. Product : implements
+    Product <|-- PowerTool : extends
+    Product <|-- HandTool : extends
+    Product <|-- Accessories : extends
+    Product <|-- SafetyGear : extends
+
+    InventoryManager "1" o-- "*" Product : manages
+    InventoryManager "1" *-- "*" StockTransaction : records
+
+    InventoryManager ..> DuplicateIdException : throws
+    InventoryManager ..> InsufficientStockException : throws
+    IronAndDealApp --> InventoryManager : uses
+    IronAndDealGUI --> InventoryManager : uses
