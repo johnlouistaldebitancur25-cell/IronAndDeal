@@ -53,16 +53,16 @@ The "deal" part of the project name comes from the traditional term used in the 
 ### Bonus Features Checklist (Capped at +20 Points)
 *(Total implemented: +32 points — qualifies for the maximum **+20 bonus cap**)*
 - [✔] **File Persistence (+6 pts):** Automatically saves and loads products to/from `products.csv` with graceful missing-file handling.
-- [ ] **User Login and Roles (+5 pts):** Admin and Staff login roles.
-- [ ] **Point-of-Sale Module (+5 pts):** Multi-item cart with discounts and receipt computation.
+- [x] **User Login and Roles (+5 pts):** Admin and Staff login roles.
+- [x] **Point-of-Sale Module (+5 pts):** Multi-item cart with discounts and receipt computation.
 - [✔] **Custom Exceptions (+3 pts):** `DuplicateIdException` and `InsufficientStockException` handled via `try-catch` in the UI.
 - [✔] **Interfaces (+3 pts):** `Sellable` interface implemented across the product hierarchy.
-- [ ] **Supplier Management (+4 pts):** Supplier linking and per-supplier restock lists.
-- [ ] **Expiry and Warranty Alerts (+3 pts):** Date-based expiration/warranty tracking.
+- [x] **Supplier Management (+4 pts):** Supplier linking and per-supplier restock lists.
+- [x] **Expiry and Warranty Alerts (+3 pts):** Date-based expiration/warranty tracking.
 - [✔] **Advanced Search and Filters (+3 pts):** Combined filtering by category, price range, and stock status (`Low`, `Out`, `In-Stock`).
 - [✔] **Report Export (+3 pts):** Exports formatted inventory summary reports to `.txt` files.
 - [✔] **Undo Last Transaction (+4 pts):** Reverses the most recent stock movement and logs the reversal.
-- [ ] **Analytics Dashboard (+3 pts):** Top-N best sellers and slow movers analytics.
+- [x] **Analytics Dashboard (+3 pts):** Top-N best sellers and slow movers analytics.
 - [✔] **Graphical Interface (+10 pts):** Complete Java Swing desktop GUI (`IronAndDealGUI`) with full CLI feature parity and custom `Graphics2D` illustrations.
 
 ---
